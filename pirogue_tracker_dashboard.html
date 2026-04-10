@@ -1,0 +1,401 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); background: var(--color-background-tertiary); }
+
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  background: var(--color-background-primary);
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  padding: 0 1.25rem;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 32px; height: 32px; border-radius: var(--border-radius-md);
+  background: #1D9E75;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-icon svg { width: 18px; height: 18px; }
+.brand-name { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+.brand-sub { font-size: 11px; color: var(--color-text-secondary); direction: rtl; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.alert-badge {
+  background: #FCEBEB; color: #A32D2D;
+  font-size: 11px; font-weight: 500;
+  padding: 3px 8px; border-radius: 20px;
+  display: flex; align-items: center; gap: 4px;
+}
+.pulse { width: 6px; height: 6px; border-radius: 50%; background: #E24B4A; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+.time-display { font-size: 12px; color: var(--color-text-secondary); }
+
+.layout { display: grid; grid-template-columns: 280px 1fr; grid-template-rows: auto 1fr; gap: 0; flex: 1; }
+
+.stats-bar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--color-border-tertiary);
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+.stat-card {
+  background: var(--color-background-primary);
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.stat-icon { width: 36px; height: 36px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stat-content { }
+.stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 2px; }
+.stat-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+.sidebar {
+  background: var(--color-background-primary);
+  border-right: 0.5px solid var(--color-border-tertiary);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-section { border-bottom: 0.5px solid var(--color-border-tertiary); }
+.sidebar-header {
+  padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sidebar-title { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+.pirogue-list { overflow-y: auto; flex: 1; }
+
+.pirogue-item {
+  padding: 10px 16px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.pirogue-item:hover { background: var(--color-background-secondary); }
+.pirogue-item.active { background: #E1F5EE; }
+.pirogue-item.alert { border-left: 3px solid #E24B4A; }
+.pirogue-row1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.pirogue-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.pirogue-status { font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 500; }
+.status-ok { background: #E1F5EE; color: #0F6E56; }
+.status-alert { background: #FCEBEB; color: #A32D2D; }
+.status-offline { background: #F1EFE8; color: #5F5E5A; }
+.pirogue-row2 { display: flex; align-items: center; gap: 8px; }
+.pirogue-coords { font-size: 11px; color: var(--color-text-secondary); font-family: var(--font-mono); }
+.pirogue-time { font-size: 11px; color: var(--color-text-secondary); margin-left: auto; }
+
+.map-area {
+  position: relative;
+  overflow: hidden;
+  background: #d4e8f5;
+}
+.map-svg { width: 100%; height: 100%; }
+
+.map-controls {
+  position: absolute;
+  top: 12px; right: 12px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.map-btn {
+  width: 32px; height: 32px;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; color: var(--color-text-primary);
+}
+.map-btn:hover { background: var(--color-background-secondary); }
+
+.map-legend {
+  position: absolute;
+  bottom: 12px; left: 12px;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md);
+  padding: 8px 12px;
+  display: flex; gap: 12px;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.detail-panel {
+  position: absolute;
+  top: 12px; left: 12px;
+  width: 220px;
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 12px;
+  display: none;
+}
+.detail-panel.visible { display: block; }
+.detail-title { font-size: 13px; font-weight: 500; margin-bottom: 8px; color: var(--color-text-primary); }
+.detail-row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.detail-row:last-child { border: none; }
+.detail-key { color: var(--color-text-secondary); }
+.detail-val { color: var(--color-text-primary); font-weight: 500; font-family: var(--font-mono); font-size: 11px; }
+
+.alert-panel {
+  position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: var(--color-background-primary);
+  border: 1px solid #E24B4A;
+  border-radius: var(--border-radius-lg);
+  padding: 16px 20px;
+  width: 260px;
+  display: none;
+  z-index: 10;
+}
+.alert-panel.visible { display: block; }
+.alert-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.alert-icon { width: 28px; height: 28px; border-radius: 50%; background: #FCEBEB; display: flex; align-items: center; justify-content: center; }
+.alert-title { font-size: 13px; font-weight: 500; color: #A32D2D; }
+.alert-body { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 10px; }
+.alert-actions { display: flex; gap: 6px; }
+.btn-danger { background: #E24B4A; color: white; border: none; border-radius: var(--border-radius-md); padding: 5px 10px; font-size: 11px; cursor: pointer; flex: 1; }
+.btn-secondary { background: var(--color-background-secondary); color: var(--color-text-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 5px 10px; font-size: 11px; cursor: pointer; flex: 1; }
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+          <path d="M3 17l4-8 4 4 4-6 4 10"/>
+          <path d="M2 19h20"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">PirouTrack</div>
+        <div class="brand-sub">نظام تتبع القوارب</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="alert-badge">
+        <div class="pulse"></div>
+        1 alerte active
+      </div>
+      <div class="time-display" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#E1F5EE;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><path d="M3 17l4-8 4 4 4-6 4 10"/><path d="M2 19h20"/></svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Total pirogues</div>
+          <div class="stat-value">12</div>
+          <div class="stat-sub">enregistrées</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#E1F5EE;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">En mer</div>
+          <div class="stat-value">8</div>
+          <div class="stat-sub">actives · signal OK</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FCEBEB;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A32D2D" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Alertes détresse</div>
+          <div class="stat-value" style="color:#E24B4A;">1</div>
+          <div class="stat-sub">intervention requise</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#F1EFE8;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F5E5A" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Hors ligne</div>
+          <div class="stat-value" style="color:#888780;">3</div>
+          <div class="stat-sub">au port</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Pirogues — بيروك</span>
+        </div>
+      </div>
+      <div class="pirogue-list" id="pirogue-list"></div>
+    </div>
+
+    <div class="map-area" id="map-area">
+      <svg class="map-svg" id="map-svg" viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#b8d4e8" stroke-width="0.5" opacity="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="700" height="480" fill="#c8e0f0"/>
+        <rect width="700" height="480" fill="url(#grid)"/>
+        <ellipse cx="120" cy="280" rx="90" ry="180" fill="#C0DD97" opacity="0.8"/>
+        <ellipse cx="80" cy="200" rx="50" ry="80" fill="#97C459" opacity="0.7"/>
+        <text x="115" y="290" font-size="10" fill="#3B6D11" font-weight="500" text-anchor="middle">Mauritanie</text>
+        <text x="115" y="302" font-size="9" fill="#3B6D11" text-anchor="middle">موريتانيا</text>
+        <path d="M 180 100 Q 200 90 220 100 Q 230 110 220 120 Q 200 130 180 120 Z" fill="#C0DD97" opacity="0.6"/>
+        <text x="200" y="113" font-size="9" fill="#3B6D11" text-anchor="middle">Nouadhibou</text>
+        <line x1="150" y1="0" x2="150" y2="480" stroke="#b8d4e8" stroke-width="1" stroke-dasharray="4,4" opacity="0.6"/>
+        <text x="155" y="15" font-size="9" fill="#5F5E5A" opacity="0.7">Zone côtière</text>
+        <text x="400" y="15" font-size="9" fill="#5F5E5A" opacity="0.7">Haute mer — عرض البحر</text>
+        <text x="30" y="450" font-size="8" fill="#888780">Océan Atlantique</text>
+      </svg>
+      <div class="map-controls">
+        <div class="map-btn" title="Zoom +">+</div>
+        <div class="map-btn" title="Zoom -">−</div>
+        <div class="map-btn" title="Centrer">⊙</div>
+      </div>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#1D9E75;"></div>En mer</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E24B4A;"></div>Détresse</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#888780;"></div>Hors ligne</div>
+      </div>
+      <div class="detail-panel" id="detail-panel">
+        <div class="detail-title" id="detail-name">—</div>
+        <div id="detail-rows"></div>
+      </div>
+      <div class="alert-panel" id="alert-panel">
+        <div class="alert-header">
+          <div class="alert-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A32D2D" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="alert-title">Alerte de détresse</div>
+        </div>
+        <div class="alert-body">
+          <strong>Pirogue Al-Baraka</strong> — immobile depuis <strong>47 min</strong>.<br>
+          Position: 20.142°N, 17.831°W<br>
+          Batterie: 23% · Eau détectée à bord
+        </div>
+        <div class="alert-actions">
+          <button class="btn-danger" onclick="dismissAlert()">Envoyer secours</button>
+          <button class="btn-secondary" onclick="dismissAlert()">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const pirogues = [
+  { id:1, name:"Al-Baraka", nameAr:"البركة", status:"alert", lat:20.142, lng:-17.831, battery:23, speed:0, lastSeen:"47 min", water:true, x:380, y:220 },
+  { id:2, name:"Ndiago", nameAr:"نداغو", status:"ok", lat:20.891, lng:-17.201, battery:78, speed:4.2, lastSeen:"2 min", water:false, x:460, y:140 },
+  { id:3, name:"Espoir", nameAr:"الأمل", status:"ok", lat:20.654, lng:-17.512, battery:91, speed:3.1, lastSeen:"1 min", water:false, x:420, y:170 },
+  { id:4, name:"Fati Mar", nameAr:"فاطي مار", status:"ok", lat:19.998, lng:-17.654, battery:65, speed:5.8, lastSeen:"3 min", water:false, x:400, y:240 },
+  { id:5, name:"Khalid", nameAr:"خالد", status:"ok", lat:21.102, lng:-16.985, battery:55, speed:2.3, lastSeen:"5 min", water:false, x:490, y:110 },
+  { id:6, name:"Océan Bleu", nameAr:"المحيط الأزرق", status:"ok", lat:20.445, lng:-18.102, battery:82, speed:6.1, lastSeen:"1 min", water:false, x:330, y:200 },
+  { id:7, name:"Cheikh Baye", nameAr:"الشيخ باي", status:"offline", lat:20.923, lng:-17.089, battery:0, speed:0, lastSeen:"3 h", water:false, x:200, y:135 },
+  { id:8, name:"Sidi Ahmed", nameAr:"سيدي أحمد", status:"offline", lat:20.781, lng:-17.123, battery:0, speed:0, lastSeen:"5 h", water:false, x:195, y:155 },
+];
+
+let selectedId = null;
+
+function renderList() {
+  const list = document.getElementById('pirogue-list');
+  list.innerHTML = '';
+  pirogues.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'pirogue-item' + (p.status==='alert'?' alert':'') + (selectedId===p.id?' active':'');
+    const statusLabel = {ok:'En mer', alert:'Détresse', offline:'Hors ligne'}[p.status];
+    const statusClass = {ok:'status-ok', alert:'status-alert', offline:'status-offline'}[p.status];
+    el.innerHTML = `
+      <div class="pirogue-row1">
+        <span class="pirogue-name">${p.name} <span style="font-size:11px;color:var(--color-text-secondary);">${p.nameAr}</span></span>
+        <span class="pirogue-status ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="pirogue-row2">
+        <span class="pirogue-coords">${p.lat.toFixed(3)}°N ${Math.abs(p.lng).toFixed(3)}°W</span>
+        <span class="pirogue-time">${p.lastSeen}</span>
+      </div>
+    `;
+    el.onclick = () => selectPirogue(p.id);
+    list.appendChild(el);
+  });
+}
+
+function renderMarkers() {
+  const svg = document.getElementById('map-svg');
+  document.querySelectorAll('.pirogue-marker').forEach(e => e.remove());
+  pirogues.forEach(p => {
+    const color = {ok:'#1D9E75', alert:'#E24B4A', offline:'#888780'}[p.status];
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','pirogue-marker');
+    g.style.cursor = 'pointer';
+    g.onclick = () => selectPirogue(p.id);
+    if (p.status === 'alert') {
+      const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ring.setAttribute('cx', p.x); ring.setAttribute('cy', p.y);
+      ring.setAttribute('r', '14'); ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', '#E24B4A'); ring.setAttribute('stroke-width', '2');
+      ring.setAttribute('opacity', '0.4');
+      g.appendChild(ring);
+    }
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', p.x); c.setAttribute('cy', p.y);
+    c.setAttribute('r', p.status==='alert' ? '9' : '7');
+    c.setAttribute('fill', color);
+    c.setAttribute('stroke', 'white'); c.setAttribute('stroke-width', '2');
+    const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x', p.x + 12); t.setAttribute('y', p.y + 4);
+    t.setAttribute('font-size', '10'); t.setAttribute('fill', '#2C2C2A');
+    t.setAttribute('font-weight', '500');
+    t.textContent = p.name;
+    g.appendChild(c); g.appendChild(t);
+    svg.appendChild(g);
+  });
+}
+
+function selectPirogue(id) {
+  selectedId = id;
+  const p = pirogues.find(x => x.id === id);
+  const panel = document.getElementById('detail-panel');
+  document.getElementById('detail-name').textContent = p.name + ' — ' + p.nameAr;
+  const rows = [
+    ['Statut', {ok:'En mer ✓', alert:'DÉTRESSE ⚠', offline:'Hors ligne'}[p.status]],
+    ['Position', `${p.lat.toFixed(4)}°N`],
+    ['', `${Math.abs(p.lng).toFixed(4)}°W`],
+    ['Vitesse', p.status==='offline' ? '—' : `${p.speed} nœuds`],
+    ['Batterie', p.status==='offline' ? '—' : `${p.battery}%`],
+    ['Eau à bord', p.water ? 'Détectée !' : 'Non'],
+    ['Dernier signal', p.lastSeen],
+  ];
+  document.getElementById('detail-rows').innerHTML = rows.map(([k,v]) =>
+    `<div class="detail-row"><span class="detail-key">${k}</span><span class="detail-val">${v}</span></div>`
+  ).join('');
+  panel.classList.add('visible');
+  renderList();
+}
+
+function dismissAlert() {
+  document.getElementById('alert-panel').classList.remove('visible');
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('fr-FR');
+}
+
+setTimeout(() => {
+  document.getElementById('alert-panel').classList.add('visible');
+}, 1500);
+
+renderList();
+renderMarkers();
+updateClock();
+setInterval(updateClock, 1000);
+</script>
